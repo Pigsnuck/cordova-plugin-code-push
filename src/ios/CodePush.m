@@ -403,6 +403,13 @@ StatusReport* rollbackStatusReport = nil;
 }
 
 - (void)loadURL:(NSURL*)url {
+    if (![NSThread isMainThread]) {
+        dispatch_sync(dispatch_get_main_queue(), ^{
+            [self loadURL:url];
+        });
+        return;
+    }
+
 #if WK_WEB_VIEW_ONLY && defined(__CORDOVA_4_0_0)
     BOOL useUiWebView = NO;
 #else
